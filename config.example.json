@@ -1,0 +1,28 @@
+{
+  "mode": "corsair_hid",
+  "timing": {
+    "update_ms": 500
+  },
+  "fans": [
+    {
+      "pwm": {
+        "pin": 8,
+        "freq": 25000,
+        "invert": false
+      },
+      "tach": {
+        "pin": 14,
+        "pulses_per_rev": 2,
+        "pull_up": true
+      }
+    }
+  ],
+  "temps": [
+    {
+      "type": "builtin"
+    }
+  ],
+  "corsair_hid": {
+    "builtin_driver": true
+  }
+}
