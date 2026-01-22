@@ -90,6 +90,7 @@ mpremote fs cat config.json
 
 ## TODO
 - Extend `temp_sensor.py` with external sensors by subclassing `TemperatureSensor`.
+- Update `tachometer.py` with non-irq based implementations (w PWM counter for GPIO B blocks or PIO asm)
 
 ## Project layout
 - `main.py` bootstraps the system and launches the REPL.

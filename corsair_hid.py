@@ -1,6 +1,5 @@
 from micropython import const
 import machine
-import micropython
 import time
 import usb.device
 from usb.device.hid import HIDInterface
