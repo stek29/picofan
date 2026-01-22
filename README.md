@@ -109,6 +109,14 @@ mpremote fs cat config.json
 ## License
 BSD 0-Clause License (0BSD)
 
+## Development
+Install external dependencies into `./lib` folder for code completion and go to definition support.
+
+install with [`mpremote mip download` (not in upstream yet)](https://github.com/micropython/micropython/pull/18712):
+```sh
+mpremote mip download usb-device-hid
+```
+
 ## LLM Disclaimer
 This project's code is almost entirely "vibe-coded".
 Most of the code was reviewed and fixed up semi-manually (except `controlled_fan.py`).
