@@ -1,4 +1,6 @@
 from micropython import const
+import machine
+import micropython
 import time
 import usb.device
 from usb.device.hid import HIDInterface
@@ -256,7 +258,9 @@ class CorsairCommanderProInterface(HIDInterface):
 
     def on_set_report(self, report_data, _report_id, _report_type):
         if report_data:
+            state = machine.disable_irq()
             self._pending.append(bytes(report_data))
+            machine.enable_irq(state)
         return True
 
     def _queue_out(self):
@@ -269,13 +273,18 @@ class CorsairCommanderProInterface(HIDInterface):
 
     def _on_out_done(self, _ep_addr, _result, xferred_bytes):
         if xferred_bytes:
+            state = machine.disable_irq()
             self._pending.append(bytes(self._out_buf[:xferred_bytes]))
+            machine.enable_irq(state)
         self._queue_out()
 
     def pop_report(self):
+        report = None
+        state = machine.disable_irq()
         if self._pending:
-            return self._pending.pop(0)
-        return None
+            report = self._pending.pop(0)
+        machine.enable_irq(state)
+        return report
 
     def handle_pending(self):
         report = self.pop_report()

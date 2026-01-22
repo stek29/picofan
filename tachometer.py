@@ -1,4 +1,6 @@
+import machine
 from machine import Pin, Timer
+import micropython
 import time
 
 class TachometerManager:
@@ -7,6 +9,7 @@ class TachometerManager:
         self._timer = Timer(-1)
         self._instances = []
         self._last_update_ms = time.ticks_ms()
+        self._update_pending = False
         self._timer.init(period=update_ms, mode=Timer.PERIODIC, callback=self._update_cb)
 
     def register(self, tach):
@@ -19,13 +22,21 @@ class TachometerManager:
             pass
 
     def _update_cb(self, _timer):
+        if self._update_pending:
+            return
+        self._update_pending = True
+        micropython.schedule(self._run_update, 0)
+
+    def _run_update(self, _arg):
         now = time.ticks_ms()
         dt_ms = time.ticks_diff(now, self._last_update_ms)
-        if dt_ms <= 0:
-            return
-        for tach in self._instances:
-            tach._update_from_manager(now, dt_ms)
-        self._last_update_ms = now
+        if dt_ms > 0:
+            for tach in self._instances:
+                tach._update_from_manager(now, dt_ms)
+            self._last_update_ms = now
+        state = machine.disable_irq()
+        self._update_pending = False
+        machine.enable_irq(state)
 
     def deinit(self):
         self._timer.deinit()
@@ -48,7 +59,9 @@ class Tachometer:
         self._pulse_count += 1
 
     def _update_from_manager(self, _now, dt_ms):
+        state = machine.disable_irq()
         pulses = self._pulse_count
+        machine.enable_irq(state)
         dp = pulses - self._last_pulse_count
         self._last_pulse_count = pulses
 
