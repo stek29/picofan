@@ -12,5 +12,12 @@
     "python.analysis.extraPaths": [
         "~/.micropico-stubs/included",
         "./lib",
+    ],
+    "micropico.pyIgnore":[
+        "**/.micropico",
+        "**/.vscode",
+        "**/.gitignore",
+        "**/.git",
+        "**/lib",
     ]
 }
