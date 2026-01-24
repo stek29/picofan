@@ -2,6 +2,7 @@ import machine
 from machine import Pin, Timer
 import micropython
 import time
+from PWMCounter import PWMCounter
 
 class TachometerManager:
     def __init__(self, update_ms=1000):
@@ -42,7 +43,22 @@ class TachometerManager:
         self._timer.deinit()
 
 class Tachometer:
-    def __init__(self, pin, manager, pulses_per_rev=2, pull_up=False):
+    MODE_EDGE_RISING = "edge_rising"
+    MODE_EDGE_FALLING = "edge_falling"
+
+    _IRQ_TRIGGER = {
+        MODE_EDGE_RISING: Pin.IRQ_RISING,
+        MODE_EDGE_FALLING: Pin.IRQ_FALLING,
+    }
+
+    def __init__(
+        self,
+        pin,
+        manager,
+        pulses_per_rev=2,
+        pull_up=False,
+        counter_mode=MODE_EDGE_RISING,
+    ):
         if pull_up:
             self._pin = Pin(pin, Pin.IN, pull=Pin.PULL_UP)
         else:
@@ -51,7 +67,10 @@ class Tachometer:
         self._pulse_count = 0
         self._last_pulse_count = 0
         self._rpm = 0.0
-        self._pin.irq(trigger=Pin.IRQ_FALLING, handler=self._tach_irq)
+        trigger = self._IRQ_TRIGGER.get(counter_mode)
+        if trigger is None:
+            raise ValueError("unsupported counter_mode for irq tachometer")
+        self._pin.irq(trigger=trigger, handler=self._tach_irq)
         self._manager = manager
         self._manager.register(self)
 
@@ -75,3 +94,56 @@ class Tachometer:
             self._manager.unregister(self)
             self._manager = None
         self._pin.irq(handler=None)
+
+class PWMCounterTachometer:
+    MODE_EDGE_RISING = "edge_rising"
+    MODE_EDGE_FALLING = "edge_falling"
+    MODE_LEVEL_HIGH = "level_high"
+
+    _MODE_MAP = {
+        MODE_EDGE_RISING: PWMCounter.EDGE_RISING,
+        MODE_EDGE_FALLING: PWMCounter.EDGE_FALLING,
+        MODE_LEVEL_HIGH: PWMCounter.LEVEL_HIGH,
+    }
+
+    def __init__(
+        self,
+        pin,
+        manager,
+        pulses_per_rev=2,
+        pull_up=False,
+        counter_mode=MODE_EDGE_RISING,
+        div_int=1,
+        div_frac=0,
+    ):
+        if pull_up:
+            self._pin_cfg = Pin(pin, Pin.IN, pull=Pin.PULL_UP)
+        else:
+            self._pin_cfg = Pin(pin, Pin.IN)
+        self._pulses_per_rev = pulses_per_rev
+        self._rpm = 0.0
+        self._manager = manager
+        self._manager.register(self)
+        mode = self._MODE_MAP.get(counter_mode, PWMCounter.EDGE_RISING)
+        self._counter = PWMCounter(pin, mode)
+        self._counter.set_div(div_int, div_frac)
+        self._counter.reset()
+        self._counter.start()
+
+    def _update_from_manager(self, _now, dt_ms):
+        if dt_ms <= 0:
+            return
+        pulses = self._counter.read_and_reset()
+        self._rpm = (pulses * 1000.0 * 60.0) / (dt_ms * self._pulses_per_rev)
+
+    def rpm(self):
+        return self._rpm
+
+    def deinit(self):
+        if self._manager:
+            self._manager.unregister(self)
+            self._manager = None
+        try:
+            self._counter.stop()
+        except Exception:
+            pass

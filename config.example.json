@@ -1,5 +1,5 @@
 {
-  "mode": "corsair_hid",
+  "mode": "repl",
   "timing": {
     "update_ms": 500
   },
@@ -11,9 +11,11 @@
         "invert": false
       },
       "tach": {
-        "pin": 14,
+        "type": "pwm_counter",
+        "pin": 7,
         "pulses_per_rev": 2,
-        "pull_up": true
+        "pull_up": true,
+        "counter_mode": "edge_rising"
       }
     }
   ],

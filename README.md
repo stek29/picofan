@@ -44,9 +44,10 @@ Logic Shifter/Buffer options:
 ```sh
 mpremote fs cp -r . :
 ```
-4. Install the USB HID support library:
+4. Install dependencies:
 ```sh
 mpremote mip install usb-device-hid
+mpremote mip install github:phoreglad/pico-MP-modules/PWMCounter/PWMCounter.py
 ```
 5. Reset the board. `main.py` will load `config.json` and start the REPL or Corsair HID mode.
 
@@ -87,10 +88,11 @@ mpremote fs cat config.json
 ## Notes
 - Set `mode` in `config.json` to `"corsair_hid"` to expose the Corsair HID interface.
 - Tacho pulse count assumes 2 pulses per revolution by default; adjust in `config.json` under `tach.pulses_per_rev`.
+- `tach.type` may be `"irq"` (default) or `"pwm_counter"` to use the hardware PWM counter (odd-numbered GPIOs only).
+- For `"pwm_counter"`, configure `tach.counter_mode` (`edge_rising`, `edge_falling`, `level_high`).
 
 ## TODO
 - Extend `temp_sensor.py` with external sensors by subclassing `TemperatureSensor`.
-- Update `tachometer.py` with non-irq based implementations (w PWM counter for GPIO B blocks or PIO asm)
 
 ## Project layout
 - `main.py` bootstraps the system and launches the REPL.
@@ -115,6 +117,7 @@ Install external dependencies into `./lib` folder for code completion and go to 
 install with [`mpremote mip download` (not in upstream yet)](https://github.com/micropython/micropython/pull/18712):
 ```sh
 mpremote mip download usb-device-hid
+mpremote mip download github:phoreglad/pico-MP-modules/PWMCounter/PWMCounter.py
 ```
 
 ## LLM Disclaimer

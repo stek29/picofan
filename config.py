@@ -9,6 +9,8 @@ class ConfigError(Exception):
 
 
 _ALLOWED_MODES = ("repl", "corsair_hid")
+_ALLOWED_TACH_TYPES = ("irq", "pwm_counter")
+_ALLOWED_TACH_COUNTER_MODES = ("edge_rising", "edge_falling", "level_high")
 
 
 def _type_name(value):
@@ -82,10 +84,33 @@ def _validate_fan_entry(entry, path):
     _expect_bool(pwm["invert"], path + ".pwm.invert")
 
     tach = _expect_dict(entry["tach"], path + ".tach")
-    _check_keys(tach, ("pin", "pulses_per_rev", "pull_up"), (), path + ".tach")
+    _check_keys(
+        tach,
+        ("pin", "pulses_per_rev", "pull_up"),
+        ("type", "counter_mode"),
+        path + ".tach",
+    )
+    tach_type = tach.get("type", "irq")
+    _expect_str(tach_type, path + ".tach.type", allowed=_ALLOWED_TACH_TYPES)
     _expect_int(tach["pin"], path + ".tach.pin", min_value=0)
     _expect_int(tach["pulses_per_rev"], path + ".tach.pulses_per_rev", min_value=1)
     _expect_bool(tach["pull_up"], path + ".tach.pull_up")
+    if tach_type == "pwm_counter":
+        if tach["pin"] % 2 == 0:
+            raise ConfigError("%s.tach.pin must be odd for pwm_counter" % path)
+        if "counter_mode" in tach:
+            _expect_str(
+                tach["counter_mode"],
+                path + ".tach.counter_mode",
+                allowed=_ALLOWED_TACH_COUNTER_MODES,
+            )
+    else:
+        if "counter_mode" in tach:
+            _expect_str(
+                tach["counter_mode"],
+                path + ".tach.counter_mode",
+                allowed=("edge_rising", "edge_falling"),
+            )
 
     return entry
 

@@ -3,7 +3,7 @@ from fan import Fan
 from controlled_fan import ControlledFan
 from fan_manager import FanManager
 from pwm_driver import PwmOutput
-from tachometer import Tachometer, TachometerManager
+from tachometer import Tachometer, TachometerManager, PWMCounterTachometer
 from temp_sensor import BuiltInTemperatureSensor
 from ui_repl import run_repl
 from corsair_hid import run_corsair_hid
@@ -17,12 +17,23 @@ def _build_fans(fan_cfgs, update_ms, control_ms):
         pwm_cfg = cfg["pwm"]
         tach_cfg = cfg["tach"]
         pwm = PwmOutput(pwm_cfg["pin"], freq=pwm_cfg["freq"], invert=pwm_cfg["invert"])
-        tach = Tachometer(
-            tach_cfg["pin"],
-            tach_manager,
-            pulses_per_rev=tach_cfg["pulses_per_rev"],
-            pull_up=tach_cfg["pull_up"],
-        )
+        tach_type = tach_cfg.get("type", "irq")
+        if tach_type == "pwm_counter":
+            tach = PWMCounterTachometer(
+                tach_cfg["pin"],
+                tach_manager,
+                pulses_per_rev=tach_cfg["pulses_per_rev"],
+                pull_up=tach_cfg["pull_up"],
+                counter_mode=tach_cfg.get("counter_mode", PWMCounterTachometer.MODE_EDGE_RISING),
+            )
+        else:
+            tach = Tachometer(
+                tach_cfg["pin"],
+                tach_manager,
+                pulses_per_rev=tach_cfg["pulses_per_rev"],
+                pull_up=tach_cfg["pull_up"],
+                counter_mode=tach_cfg.get("counter_mode", Tachometer.MODE_EDGE_RISING),
+            )
         base_fan = Fan(pwm=pwm, tach=tach)
         fan = ControlledFan(fan=base_fan)
         fan_manager.register(fan)
