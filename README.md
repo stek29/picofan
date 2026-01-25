@@ -14,13 +14,15 @@ _PSA: I'm not really an electrical engineer and I'm not sure on this part_
 |---------------|----------------|-----------|
 | Pin 1 — GND   | GND            | GND       |
 | Pin 2 — +12V  |                |           |
-| Pin 3 — TACH  |                | GPIO_TACH |
-| Pin 4 — PWM   | OUT            |           |
-|               | IN             | GPIO_PWM  |
+| Pin 3 — TACH  | IN0            |           |
+|               | OUT0           | GPIO_TACH |
+| Pin 4 — PWM   | OUT1           |           |
+|               | IN1            | GPIO_PWM  |
 |               | VCC            | 3V3       |
 
-GPIO_TACH can be pulled up with a 4.7k..10k resistor to 3V3,
+`GPIO_TACH` can be pulled up with a 4.7k..10k resistor to 3V3,
 or set `tach.pull_up:true` in config to use RP2040's internal pull up.
+TACH should go through the buffer; some fans read cleanly without it, others output garbage unless level-shifted.
 
 ### PWM drive
 - Fan PWM pin should be driven via an open-drain / open-collector sink
@@ -88,7 +90,7 @@ mpremote fs cat config.json
 ## Notes
 - Set `mode` in `config.json` to `"corsair_hid"` to expose the Corsair HID interface.
 - Tacho pulse count assumes 2 pulses per revolution by default; adjust in `config.json` under `tach.pulses_per_rev`.
-- `tach.type` may be `"irq"` (default) or `"pwm_counter"` to use the hardware PWM counter (odd-numbered GPIOs only).
+- `tach.type` may be `"irq"` (default) or `"pwm_counter"` to use the hardware PWM counter (odd-numbered GPIOs only, there might be dragons, uses raw mem32 access and might overwrite some stuff, see [PWMCounter](https://github.com/phoreglad/pico-MP-modules/tree/main/PWMCounter))
 - For `"pwm_counter"`, configure `tach.counter_mode` (`edge_rising`, `edge_falling`, `level_high`).
 
 ## TODO
