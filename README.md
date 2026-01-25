@@ -95,6 +95,7 @@ mpremote fs cat config.json
 
 ## TODO
 - Extend `temp_sensor.py` with external sensors by subclassing `TemperatureSensor`.
+- Fork and fix PWMCounter so it doesn't affect other ports.
 
 ## Project layout
 - `main.py` bootstraps the system and launches the REPL.
