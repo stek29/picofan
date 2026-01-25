@@ -36,6 +36,13 @@ def _build_fans(fan_cfgs, update_ms, control_ms):
             )
         base_fan = Fan(pwm=pwm, tach=tach)
         fan = ControlledFan(fan=base_fan)
+        defaults = cfg.get("defaults", {})
+        default_target = defaults.get("target_rpm", 0)
+        default_duty = defaults.get("duty_percent", 0)
+        if default_target:
+            fan.set_target_rpm(default_target)
+        elif default_duty:
+            fan.set_duty_percent(default_duty)
         fan_manager.register(fan)
         fans.append(fan)
     return fans, fan_manager, tach_manager

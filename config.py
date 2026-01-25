@@ -75,7 +75,7 @@ def _check_keys(obj, required, optional, path):
 
 def _validate_fan_entry(entry, path):
     entry = _expect_dict(entry, path)
-    _check_keys(entry, ("pwm", "tach"), (), path)
+    _check_keys(entry, ("pwm", "tach"), ("defaults",), path)
 
     pwm = _expect_dict(entry["pwm"], path + ".pwm")
     _check_keys(pwm, ("pin", "freq", "invert"), (), path + ".pwm")
@@ -111,6 +111,26 @@ def _validate_fan_entry(entry, path):
                 path + ".tach.counter_mode",
                 allowed=("edge_rising", "edge_falling"),
             )
+
+    defaults = entry.get("defaults", None)
+    default_duty = 0
+    default_target = 0
+    if defaults is not None:
+        defaults = _expect_dict(defaults, path + ".defaults")
+        _check_keys(defaults, (), ("duty_percent", "target_rpm"), path + ".defaults")
+        default_duty = defaults.get("duty_percent", 0)
+        default_target = defaults.get("target_rpm", 0)
+    if default_duty != 0:
+        _expect_int(
+            default_duty,
+            path + ".defaults.duty_percent",
+            min_value=1,
+            max_value=100,
+        )
+    if default_target != 0:
+        _expect_int(default_target, path + ".defaults.target_rpm", min_value=1)
+    if default_duty != 0 and default_target != 0:
+        raise ConfigError("%s.defaults are mutually exclusive" % path)
 
     return entry
 

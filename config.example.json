@@ -10,6 +10,9 @@
         "freq": 25000,
         "invert": false
       },
+      "defaults": {
+        "duty_percent": 60
+      },
       "tach": {
         "type": "pwm_counter",
         "pin": 7,
