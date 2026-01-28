@@ -35,9 +35,7 @@ class TachometerManager:
             for tach in self._instances:
                 tach._update_from_manager(now, dt_ms)
             self._last_update_ms = now
-        state = machine.disable_irq()
         self._update_pending = False
-        machine.enable_irq(state)
 
     def deinit(self):
         self._timer.deinit()
