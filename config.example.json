@@ -6,7 +6,7 @@
   "fans": [
     {
       "pwm": {
-        "pin": 8,
+        "pin": 10,
         "freq": 25000,
         "invert": false
       },
@@ -14,8 +14,7 @@
         "duty_percent": 60
       },
       "tach": {
-        "type": "pwm_counter",
-        "pin": 7,
+        "pin": 11,
         "pulses_per_rev": 2,
         "pull_up": true,
         "counter_mode": "edge_rising"
